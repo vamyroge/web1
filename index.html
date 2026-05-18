@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>3D Space</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+}
+
+canvas{
+    display:block;
+}
+
+.hint{
+    position:fixed;
+    top:10px;
+    left:10px;
+    color:white;
+    font-family:Arial;
+    opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hint">
+Scroll để zoom • Giữ chuột kéo để xoay
+</div>
+
+<script type="module">
+
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+2000
+);
+
+camera.position.z = 120;
+
+const renderer = new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+document.body.appendChild(
+renderer.domElement
+);
+
+const controls = new OrbitControls(
+camera,
+renderer.domElement
+);
+
+controls.enableDamping = true;
+
+const particlesCount = 6000;
+
+const positions = new Float32Array(
+particlesCount * 3
+);
+
+for(let i=0;i<particlesCount*3;i++){
+
+positions[i] =
+(Math.random() - 0.5) * 1000;
+
+}
+
+const geometry =
+new THREE.BufferGeometry();
+
+geometry.setAttribute(
+'position',
+new THREE.BufferAttribute(
+positions,
+3
+)
+);
+
+const material =
+new THREE.PointsMaterial({
+color:0xffffff,
+size:1.5
+});
+
+const particles =
+new THREE.Points(
+geometry,
+material
+);
+
+scene.add(particles);
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+particles.rotation.y += 0.0008;
+
+controls.update();
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+animate();
+
+window.addEventListener(
+'resize',
+()=>{
+
+camera.aspect =
+window.innerWidth /
+window.innerHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+}
+);
+
+</script>
+
+</body>
+</html>
